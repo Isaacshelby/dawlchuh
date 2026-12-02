@@ -1,0 +1,6 @@
+{
+  "name": "Dawlchuh",
+  "description": "Dawlchuh is a four-player, two-team trick-taking card game. Call trump when you are void, capture three tens and take the deal.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
