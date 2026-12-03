@@ -160,6 +160,10 @@ export function HandRail({
       setSelectedCardId(null);
       setActiveDrag(null);
       setLaunchingCardId(null);
+      if (launchTimerRef.current !== null) {
+        window.clearTimeout(launchTimerRef.current);
+        launchTimerRef.current = null;
+      }
       return;
     }
     if (selectedCardId && !legalIds.has(selectedCardId)) {
@@ -257,6 +261,8 @@ export function HandRail({
             {visibleHand.map((card, idx) => {
               const playable =
                 isMyTurn && legalIds.has(card.id) && !launchingCardId;
+              const isMuted =
+                isMyTurn && !legalIds.has(card.id) && !launchingCardId;
               const isDraggingThis = activeDrag?.cardId === card.id;
               const isLaunchingThis = launchingCardId === card.id;
               const isSelected = playable && selectedCardId === card.id;
@@ -281,6 +287,7 @@ export function HandRail({
                     size="lg"
                     interactive
                     disabled={!playable && !isLaunchingThis}
+                    muted={isMuted}
                     selected={isSelected}
                     dragY={isDraggingThis ? activeDrag.liftPx : undefined}
                     launching={isLaunchingThis}

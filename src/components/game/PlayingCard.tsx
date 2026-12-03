@@ -14,6 +14,7 @@ interface PlayingCardProps {
   size?: CardSize;
   interactive?: boolean;
   disabled?: boolean;
+  muted?: boolean;
   selected?: boolean;
   dragY?: number;
   launching?: boolean;
@@ -64,6 +65,7 @@ export function PlayingCard({
   size = 'md',
   interactive = false,
   disabled = false,
+  muted = false,
   selected = false,
   dragY,
   launching = false,
@@ -119,7 +121,9 @@ export function PlayingCard({
     ? 'transition-shadow duration-150'
     : 'transition-all duration-200 ease-out';
 
-  const baseClasses = `relative overflow-hidden border bg-[#ffffff] ${transitionClass} select-none ${borderStyle} ${sizeClass} ${colorClass} ${className}`;
+  const surfaceBg = muted ? 'bg-[#d8dee6] brightness-[0.88]' : 'bg-[#ffffff]';
+
+  const baseClasses = `relative overflow-hidden border ${surfaceBg} ${transitionClass} select-none ${borderStyle} ${sizeClass} ${colorClass} ${className}`;
 
   const innerContent = (
     <>
@@ -181,7 +185,7 @@ export function PlayingCard({
         aria-label={formatCardLabel(card)}
         className={`${baseClasses} touch-none ${
           disabled
-            ? 'opacity-45 saturate-75 cursor-not-allowed'
+            ? 'cursor-default'
             : launching || isDragging
               ? 'cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400'
               : selected
