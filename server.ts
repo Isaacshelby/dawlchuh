@@ -4,7 +4,13 @@ import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
 import { WebSocketServer, WebSocket } from 'ws';
-import { createGame, GameState, playCard } from './src/lib/game/engine';
+import {
+  createGame,
+  GameState,
+  getPlayerDawl,
+  getPlayerPhit,
+  playCard,
+} from './src/lib/game/engine';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -69,8 +75,8 @@ function buildRoomView(room: RoomState, viewerSeat: number) {
             isBot: p.isBot,
             handCount: p.hand.length,
             wonCount: p.won.length,
-            dawl: p.dawl ?? p.won.filter((c) => c.rank === '10').length,
-            phit: p.phit ?? Math.floor(p.won.length / 4),
+            dawl: getPlayerDawl(p),
+            phit: getPlayerPhit(p),
             hand: p.id === viewerSeat ? p.hand : [],
             won: [],
           })),

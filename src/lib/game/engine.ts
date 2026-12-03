@@ -37,6 +37,7 @@ export interface TeamState {
   tens: number;
   cards: number;
   tricks: number;
+  phit?: number;
   tensCards: Card[];
 }
 
@@ -85,7 +86,14 @@ export function getPlayerDawl(player: PlayerState): number {
 
 export function getPlayerPhit(player: PlayerState): number {
   if (typeof player.phit === 'number') return player.phit;
-  return Math.floor(player.won.length / 4);
+  let count = 0;
+  for (let i = 0; i < player.won.length; i += 4) {
+    const trickCards = player.won.slice(i, i + 4);
+    if (trickCards.length === 4 && !trickCards.some((c) => c.rank === '10')) {
+      count += 1;
+    }
+  }
+  return count;
 }
 
 export function getTeamDawl(team: TeamState): number {
@@ -93,7 +101,8 @@ export function getTeamDawl(team: TeamState): number {
 }
 
 export function getTeamPhit(team: TeamState): number {
-  return team.tricks;
+  if (typeof team.phit === 'number') return team.phit;
+  return Math.max(0, team.tricks - team.tens);
 }
 
 export function createGame(options: CreateGameOptions = {}): GameState {
@@ -128,8 +137,8 @@ export function createGame(options: CreateGameOptions = {}): GameState {
   });
 
   const teams: [TeamState, TeamState] = [
-    { id: 0, name: 'Team A', tens: 0, cards: 0, tricks: 0, tensCards: [] },
-    { id: 1, name: 'Team B', tens: 0, cards: 0, tricks: 0, tensCards: [] },
+    { id: 0, name: 'Team A', tens: 0, cards: 0, tricks: 0, phit: 0, tensCards: [] },
+    { id: 1, name: 'Team B', tens: 0, cards: 0, tricks: 0, phit: 0, tensCards: [] },
   ];
 
   return {
@@ -403,15 +412,18 @@ export function playCard(
   next.players[winnerId].won.push(...wonCards);
 
   const tensInTrick = wonCards.filter((c) => c.rank === '10');
+  const phitIncrement = tensInTrick.length === 0 ? 1 : 0;
+
   next.players[winnerId].dawl =
     (next.players[winnerId].dawl ?? 0) + tensInTrick.length;
   next.players[winnerId].phit =
-    (next.players[winnerId].phit ?? 0) + 1;
+    (next.players[winnerId].phit ?? 0) + phitIncrement;
 
   const winnerTeamId = next.players[winnerId].team;
   const winnerTeam = next.teams[winnerTeamId];
   winnerTeam.cards += 4;
   winnerTeam.tricks += 1;
+  winnerTeam.phit = (winnerTeam.phit ?? 0) + phitIncrement;
 
   if (tensInTrick.length > 0) {
     winnerTeam.tens += tensInTrick.length;

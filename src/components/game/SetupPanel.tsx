@@ -21,7 +21,6 @@ export function SetupPanel() {
     '',
     '',
   ]);
-  const [trumpCalls, setTrumpCalls] = useState(true);
 
   const updateName = (seatIdx: number, value: string) => {
     setNames((prev) => {
@@ -45,7 +44,7 @@ export function SetupPanel() {
         names[3].trim() || 'Bot-3',
       ],
       bots: [false, true, true, true],
-      trumpCalls,
+      trumpCalls: true,
     });
   };
 
@@ -58,7 +57,7 @@ export function SetupPanel() {
         names[3].trim() || 'West',
       ],
       bots: [false, false, false, false],
-      trumpCalls,
+      trumpCalls: true,
     });
   };
 
@@ -195,24 +194,6 @@ export function SetupPanel() {
             </div>
           </div>
         </div>
-
-        <label className="mt-5 flex cursor-pointer items-start gap-3 rounded-xl border border-white/10 bg-white/[0.02] p-3.5 transition-colors hover:bg-white/[0.04]">
-          <input
-            type="checkbox"
-            checked={trumpCalls}
-            onChange={(e) => setTrumpCalls(e.target.checked)}
-            className="mt-0.5 h-4 w-4 rounded border-white/25 bg-felt-deep accent-[hsl(var(--gold))]"
-          />
-          <div>
-            <span className="block text-sm font-medium text-ivory">
-              Allow trump calls
-            </span>
-            <span className="mt-0.5 block text-xs text-ivory/50">
-              When void in the led suit, a player may name the suit they play as
-              trump for that trick or the rest of the deal.
-            </span>
-          </div>
-        </label>
 
         <ThemeSelector />
 

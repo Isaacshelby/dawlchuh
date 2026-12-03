@@ -188,9 +188,9 @@ export function QuickRulesModal({ onClose }: { onClose: () => void }) {
           <span className="font-semibold text-amber-400">Dawl</span> counts
           captured <strong>10s</strong>;{' '}
           <span className="font-semibold text-sky-400">Phit</span> counts{' '}
-          <strong>1</strong> for each trick caught. Capture 3 tens to win the
-          deal, or all 4 tens for a <strong>CHHUKAWT</strong> sweep. Ties at 2–2
-          are settled by Phit count.
+          <strong>1</strong> for each trick caught without a 10 (tricks where
+          a 10 is caught do not add to Phit). Capture 3 tens to win the deal, or
+          all 4 tens for a <strong>CHHUKAWT</strong> sweep.
         </p>
       </div>
     </ModalShell>
