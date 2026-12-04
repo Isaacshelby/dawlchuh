@@ -214,7 +214,9 @@ export function HandRail({
   } else if (effectiveTrick.plays.length === 0) {
     hint = 'Your lead — swipe up a card';
   } else if (voidInLed && effectiveTrick.ledSuit) {
-    hint = `Void in ${SUIT_SYMBOL[effectiveTrick.ledSuit]} — swipe up any card`;
+    hint = shouldCallTrump
+      ? `Void in ${SUIT_SYMBOL[effectiveTrick.ledSuit]} — swipe up to set trump`
+      : `Void in ${SUIT_SYMBOL[effectiveTrick.ledSuit]} — swipe up any card`;
   } else if (effectiveTrick.ledSuit) {
     hint = `Follow ${SUIT_SYMBOL[effectiveTrick.ledSuit]} — swipe up`;
   }

@@ -179,9 +179,9 @@ export function QuickRulesModal({ onClose }: { onClose: () => void }) {
         </p>
         <p>
           <strong className="text-amber-300">Follow Suit &amp; Trump:</strong>{' '}
-          You must follow the led suit if able. When void in the led suit, you
-          may play any card and optionally call its suit as trump for the trick
-          or the rest of the deal.
+          You must follow the led suit if able. The first time a player is
+          void in the led suit and plays another suit, that suit automatically
+          becomes the strongest trump suit for the rest of the deal.
         </p>
         <p>
           <strong className="text-amber-300">Dawl &amp; Phit:</strong>{' '}
@@ -189,8 +189,9 @@ export function QuickRulesModal({ onClose }: { onClose: () => void }) {
           captured <strong>10s</strong>;{' '}
           <span className="font-semibold text-sky-400">Phit</span> counts{' '}
           <strong>1</strong> for each trick caught without a 10 (tricks where
-          a 10 is caught do not add to Phit). Capture 3 tens to win the deal, or
-          all 4 tens for a <strong>CHHUKAWT</strong> sweep.
+          a 10 is caught do not add to Phit). Play continues until all 4 tens
+          are caught — finish ahead in tens (3–1) to win, or sweep all 4 tens
+          for a <strong>CHHUKAWT</strong>.
         </p>
       </div>
     </ModalShell>

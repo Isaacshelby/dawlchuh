@@ -44,12 +44,8 @@ export function ResultOverlay({
   if (isChhukawt && winnerTeam) {
     reason = `${winnerTeam.name} swept all four tens in ${result.trickNumber} tricks.`;
   } else if (result.kind === 'tens' && winnerTeam) {
-    if (result.tens[winnerTeam.id] >= 3) {
-      reason = `Three tens captured after ${result.trickNumber} tricks.`;
-    } else {
-      const other = 1 - winnerTeam.id;
-      reason = `${result.tens[winnerTeam.id]} tens to ${result.tens[other]} over thirteen tricks.`;
-    }
+    const other = 1 - winnerTeam.id;
+    reason = `All four tens finished — ${result.tens[winnerTeam.id]} to ${result.tens[other]} after ${result.trickNumber} tricks.`;
   } else if (result.kind === 'cards') {
     reason = 'Level on tens — decided on cards captured.';
   } else {

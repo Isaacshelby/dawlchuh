@@ -13,8 +13,8 @@ const SECTIONS = [
   },
   {
     num: '03',
-    title: 'Calling trump',
-    body: 'When trump calls are enabled and no trump suit has been established yet, a player who is void in the led suit may declare the suit of the card they play as trump. They choose whether it holds for the current trick alone or remains trump for the rest of the deal. At most one trump call can occur per trick.',
+    title: 'Establishing trump',
+    body: 'Before a trump suit is established, the first player who is void in the led suit and plays a card of another suit automatically sets that suit as trump. Once established, that trump suit stays the strongest suit for the rest of the deal.',
   },
   {
     num: '04',
@@ -24,7 +24,7 @@ const SECTIONS = [
   {
     num: '05',
     title: 'Scoring',
-    body: 'Every 10 captured in a won trick counts toward your team total. Capturing three tens wins the deal immediately; capturing all four tens is a CHHUKAWT sweep. If all thirteen tricks finish at 2–2 in tens, the team with more captured cards takes the deal; identical tens and cards end in a dead heat.',
+    body: 'Every 10 captured in a won trick counts toward your team total, and play continues until all four tens have been captured. Finishing ahead at 3–1 once all four tens are caught wins the deal, while capturing all four tens is a CHHUKAWT sweep. If the tens finish at 2–2, play completes all thirteen tricks and the team with more captured cards takes the deal; identical tens and cards end in a dead heat.',
   },
   {
     num: '06',

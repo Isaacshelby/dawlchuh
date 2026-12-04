@@ -62,6 +62,9 @@ export interface GameState {
   turn: number;
   trickNumber: number;
   dealTrump: Suit | null;
+  firstSuitByPlayer?: [Suit | null, Suit | null, Suit | null, Suit | null];
+  firstLeadSuitByPlayer?: [Suit | null, Suit | null, Suit | null, Suit | null];
+  voidSuitsByPlayer?: [Suit[], Suit[], Suit[], Suit[]];
   result: GameResult | null;
 }
 
@@ -159,6 +162,9 @@ export function createGame(options: CreateGameOptions = {}): GameState {
     turn: 0,
     trickNumber: 1,
     dealTrump: null,
+    firstSuitByPlayer: [null, null, null, null],
+    firstLeadSuitByPlayer: [null, null, null, null],
+    voidSuitsByPlayer: [[], [], [], []],
     result: null,
   };
 }
@@ -259,6 +265,20 @@ function cloneGameState(state: GameState): GameState {
     turn: state.turn,
     trickNumber: state.trickNumber,
     dealTrump: state.dealTrump,
+    firstSuitByPlayer: state.firstSuitByPlayer
+      ? ([...state.firstSuitByPlayer] as [Suit | null, Suit | null, Suit | null, Suit | null])
+      : [null, null, null, null],
+    firstLeadSuitByPlayer: state.firstLeadSuitByPlayer
+      ? ([...state.firstLeadSuitByPlayer] as [Suit | null, Suit | null, Suit | null, Suit | null])
+      : [null, null, null, null],
+    voidSuitsByPlayer: state.voidSuitsByPlayer
+      ? ([
+          [...state.voidSuitsByPlayer[0]],
+          [...state.voidSuitsByPlayer[1]],
+          [...state.voidSuitsByPlayer[2]],
+          [...state.voidSuitsByPlayer[3]],
+        ] as [Suit[], Suit[], Suit[], Suit[]])
+      : [[], [], [], []],
     result: state.result ? { ...state.result, tens: [...state.result.tens], cards: [...state.result.cards] } : null,
   };
 }
@@ -269,6 +289,12 @@ function checkGameResult(
 ): GameResult | null {
   const tensTuple: [number, number] = [teams[0].tens, teams[1].tens];
   const cardsTuple: [number, number] = [teams[0].cards, teams[1].cards];
+  const totalTensCaptured = teams[0].tens + teams[1].tens;
+
+  // The deal cannot finish until all four 10s have been captured
+  if (totalTensCaptured < 4 && trickNumber < 13) {
+    return null;
+  }
 
   const chhukawtTeam = teams.find((t) => t.tens === 4);
   if (chhukawtTeam) {
@@ -281,14 +307,13 @@ function checkGameResult(
     };
   }
 
-  const threeTensTeam = teams.find((t) => t.tens >= 3);
-  if (threeTensTeam) {
+  if (totalTensCaptured >= 4 && teams[0].tens !== teams[1].tens) {
     return {
       tens: tensTuple,
       cards: cardsTuple,
       trickNumber,
       kind: 'tens',
-      winnerTeam: threeTensTeam.id,
+      winnerTeam: teams[0].tens > teams[1].tens ? 0 : 1,
     };
   }
 
@@ -366,8 +391,21 @@ export function playCard(
   const nextPlayer = next.players[playerId];
   nextPlayer.hand.splice(cardIndex, 1);
 
+  if (!next.firstSuitByPlayer) {
+    next.firstSuitByPlayer = [null, null, null, null];
+  }
+  if (next.firstSuitByPlayer[playerId] === null) {
+    next.firstSuitByPlayer[playerId] = card.suit;
+  }
+
   if (next.trick.plays.length === 0) {
     next.trick.ledSuit = card.suit;
+    if (!next.firstLeadSuitByPlayer) {
+      next.firstLeadSuitByPlayer = [null, null, null, null];
+    }
+    if (next.firstLeadSuitByPlayer[playerId] === null) {
+      next.firstLeadSuitByPlayer[playerId] = card.suit;
+    }
   }
 
   const voidInLed =
@@ -375,20 +413,25 @@ export function playCard(
     card.suit !== next.trick.ledSuit &&
     next.trick.plays.length > 0;
 
+  if (voidInLed && next.trick.ledSuit) {
+    if (!next.voidSuitsByPlayer) {
+      next.voidSuitsByPlayer = [[], [], [], []];
+    }
+    if (!next.voidSuitsByPlayer[playerId].includes(next.trick.ledSuit)) {
+      next.voidSuitsByPlayer[playerId].push(next.trick.ledSuit);
+    }
+  }
+
   if (
-    options.callTrump &&
     next.settings.trumpCalls &&
     next.dealTrump === null &&
     next.trick.trumpSuit === null &&
     voidInLed
   ) {
-    const scope: TrumpScope = options.trumpScope === 'deal' ? 'deal' : 'trick';
     next.trick.trumpSuit = card.suit;
-    next.trick.trumpSource = scope;
+    next.trick.trumpSource = 'deal';
     next.trick.trumpCaller = playerId;
-    if (scope === 'deal') {
-      next.dealTrump = card.suit;
-    }
+    next.dealTrump = card.suit;
   }
 
   next.trick.plays.push({ playerId, card });
